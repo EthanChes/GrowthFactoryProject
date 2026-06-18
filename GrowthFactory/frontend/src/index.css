@@ -1,0 +1,217 @@
+:root {
+  --bg: #0a0a0a;
+  --panel: #161616;
+  --panel-2: #1e1e1e;
+  --border: #2a2a2a;
+  --fg: #f5f5f5;
+  --muted: #9a9a9a;
+  --accent: #e11d2a;
+  --accent-hover: #b9151f;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+/* ---- top bar ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1.5rem;
+  background: #000;
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: inline-flex; align-items: center; }
+.brand__logo { height: 38px; display: block; }
+.topbar nav { display: flex; gap: 1.25rem; }
+.topbar nav a { text-decoration: none; color: var(--fg); font-weight: 500; }
+.topbar nav a:hover { color: var(--accent); }
+.topbar__auth { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+.topbar__auth a { text-decoration: none; }
+.topbar__email { font-size: 0.85rem; color: var(--muted); }
+
+/* ---- layout (capped width so it doesn't sprawl) ---- */
+main { padding: 1.5rem; max-width: 1000px; margin: 0 auto; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+.controls input[type="search"] {
+  flex: 1; min-width: 220px; padding: 0.55rem;
+  background: var(--panel); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 6px;
+}
+.controls label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); gap: 0.25rem; }
+.controls select, .controls input[type="number"] {
+  padding: 0.45rem; background: var(--panel); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 6px;
+}
+
+/* ---- card grid ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card__title { font-weight: 600; text-decoration: none; color: var(--fg); font-size: 1.05rem; }
+.card__title:hover { color: var(--accent); }
+.card__desc { margin: 0; font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
+/* margin-top:auto bottom-anchors the ratings block (and the foot below it), so
+   the rating rows line up across cards in a row regardless of title/description
+   length. */
+.card__ratings { display: flex; flex-direction: column; gap: 0.4rem; margin-top: auto; }
+
+/* foot directly under the (bottom-anchored) ratings; Save anchored bottom-right */
+.card__foot {
+  margin-top: 0.6rem;
+  display: flex;
+  align-items: center;
+}
+.card__site { font-weight: 700; font-size: 1rem; text-decoration: none; }
+.card__save { margin-left: auto; }
+
+/* ---- rating bars ---- */
+.rating { display: flex; align-items: center; gap: 0.6rem; }
+.rating--compact { display: inline-flex; }
+.rating__label {
+  flex: 0 0 92px; width: 92px;
+  color: var(--muted); font-size: 0.78rem;
+}
+.rating__label--strong { color: var(--fg); font-weight: 600; }
+.rating__track {
+  flex: 1; min-width: 80px; height: 8px;
+  background: var(--panel-2); border-radius: 999px; overflow: hidden;
+}
+.rating--compact .rating__track { flex: 0 0 90px; width: 90px; }
+.rating__fill { height: 100%; border-radius: 999px; }
+
+/* block layout (detail page): centered label on top, then a bar that grows
+   outward from the center — short+red for low scores, long+green for high. */
+.rating--block { flex-direction: column; align-items: stretch; gap: 0.35rem; }
+.rating--block .rating__label { flex: none; width: auto; text-align: center; font-size: 0.85rem; }
+/* flex:none is required — in the column (block) layout the base `flex:1` would
+   resolve to flex-basis:0% on the vertical axis and collapse the bar's height
+   to 0. With flex:none the explicit height applies and the bar shows. */
+.rating__track--center {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 12px;
+  background: var(--bg);
+}
+.rating__fill--center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  bottom: 0;
+  height: 100%;
+}
+
+/* ---- shuffle (in the controls row, far right) + load more ---- */
+.shuffle { position: relative; margin-left: auto; }
+/* match the search/sort/min-score controls (panel bg, border, normal text) */
+.shuffle__btn { background: var(--panel); border-color: var(--border); color: var(--fg); }
+.shuffle__btn:hover { background: var(--panel-2); border-color: var(--border); }
+/* hover tooltip rendered under the button */
+.shuffle__tip {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.4rem;
+  width: 220px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  display: none;
+  z-index: 10;
+}
+.shuffle:hover .shuffle__tip { display: block; }
+.loadmore { display: flex; justify-content: center; margin: 1.5rem 0; }
+
+/* ---- detail ---- */
+.detail { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; max-width: 760px; margin: 0 auto; }
+.detail section { margin-top: 1.5rem; }
+.detail h3 { border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+.detail__contact a { margin-right: 0.75rem; }
+/* detail ratings: a boxed panel of centered stacked blocks
+   (category / diverging colored bar / rationale text) */
+.ratings-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+}
+.rating-detail { display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; }
+.rating-detail + .rating-detail { border-top: 1px solid var(--border); padding-top: 0.9rem; }
+.rating-text { text-align: center; color: var(--muted); font-size: 0.84rem; margin: 0; line-height: 1.35; }
+.similar { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.similar li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+/* ---- buttons ---- */
+button {
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  font-weight: 500;
+}
+button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+/* ---- auth ---- */
+.authbox {
+  max-width: 360px;
+  margin: 3rem auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+.authbox h2 { margin-top: 0; }
+.authbox form { display: flex; flex-direction: column; gap: 0.75rem; margin: 1rem 0; }
+.authbox input {
+  padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); color: var(--fg);
+}
+
+.empty { color: var(--muted); }
+.error { color: var(--accent); }
+code { background: var(--panel-2); padding: 0.1rem 0.3rem; border-radius: 4px; color: var(--fg); }
